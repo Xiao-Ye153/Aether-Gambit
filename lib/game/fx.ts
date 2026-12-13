@@ -34,11 +34,11 @@ class Pool {
 }
 
 export class Fx {
-  pa: Pool; ps: Pool; cols = { w: 0xffffff, b: 0x222222, ac: 0xd9b66a }; tmp = new THREE.Vector3()
+  pa: Pool; ps: Pool; cols = { w: 0xffffff, b: 0x222222, ac: 0xd9b66a }; q = 1; tmp = new THREE.Vector3()
   constructor(public st: Stage) { this.pa = new Pool(st.scene, 420, true); this.ps = new Pool(st.scene, 320, false); st.upd.push(dt => { this.pa.update(dt); this.ps.update(dt) }) }
   sfx(n: string) { SFX[n]?.() }
   burst(P: THREE.Vector3, n: number, col: number, sp = 3, sz = .07, life = .9, grav = 6, add = true) {
-    const pool = add ? this.pa : this.ps, v = this.tmp
+    n = Math.round(n * this.q); if (!n) return; const pool = add ? this.pa : this.ps, v = this.tmp
     for (let i = 0; i < n; i++) { v.set(Math.random() - .5, Math.random() * .9 + .2, Math.random() - .5).normalize().multiplyScalar(sp * (.3 + Math.random())); pool.spawn(P, v, col, sz * (.5 + Math.random()), life * (.6 + Math.random() * .6), grav) }
   }
   ring(P: THREE.Vector3, c: number, s = 5, d = .6) { const m = new THREE.Mesh(GEO.ring, bmat(c, 1).clone()); m.rotation.x = -PI / 2; m.position.set(P.x, .06, P.z); this.st.scene.add(m); this.st.tw(d, k => { m.scale.setScalar(1 + k * s); (m.material as THREE.Material).opacity = 1 - k }).then(() => { this.st.scene.remove(m); (m.material as THREE.Material).dispose() }) }
