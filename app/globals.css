@@ -12,7 +12,7 @@ h1{font:900 clamp(34px,9vw,64px)/1 Cinzel,Georgia,serif;margin:6px 0 0;letter-sp
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid #0008}
 .go{width:100%;margin-top:16px;padding:14px;font:900 20px Cinzel,serif;letter-spacing:.1em;background:var(--g);color:var(--ink)}
-#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+#hud{flex-wrap:wrap;position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
 #hud>*{pointer-events:auto}#turn{font:700 18px Cinzel,serif;text-shadow:0 2px 10px #000;pointer-events:none}
 #toast{position:fixed;left:0;right:0;top:30%;text-align:center;font:900 clamp(30px,10vw,60px) Cinzel,serif;color:var(--g);text-shadow:0 0 30px #000;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
@@ -24,3 +24,14 @@ h1{font:900 clamp(34px,9vw,64px)/1 Cinzel,Georgia,serif;margin:6px 0 0;letter-sp
 .row.sc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.row.sc button{flex:none}
 button:disabled{opacity:.4}
 .hb{display:flex;gap:6px}
+
+#turn{order:3;width:100%;text-align:center;font-size:15px}
+.row.two{display:flex;gap:8px;margin-top:16px}.row.two .go{margin-top:0;flex:1}.row.two .gb{flex:none;padding:0 18px;font:700 16px Cinzel,serif}
+.fps{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));font:700 13px Rajdhani,sans-serif;color:var(--g);background:#08090c99;padding:3px 8px;border-radius:3px;pointer-events:none}
+.gfx{position:fixed;inset:0;background:#08090ce6;display:flex;justify-content:center;overflow:auto;z-index:5}
+.gp{width:min(520px,100%);box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.gh{display:flex;justify-content:space-between;align-items:center}.gh h2{font:900 24px Cinzel,serif;margin:0;color:var(--g)}
+.gp h3{font:700 14px Cinzel,serif;margin:18px 0 8px;color:var(--g);letter-spacing:.12em}
+.lb{margin:10px 0 6px;font-size:15px;opacity:.85}
+.rg{display:block;margin:10px 0}.rg span{display:flex;justify-content:space-between;font-size:15px}.rg b{color:var(--g)}
+.rg input{width:100%;accent-color:#d9b66a;height:28px}
