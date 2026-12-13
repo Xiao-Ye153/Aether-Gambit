@@ -6,8 +6,10 @@ import { KILLS } from './kills'
 import { init, legal, inChk, ap, kSq } from '../engine/chess'
 import { pick } from '../engine/bot'
 import { au, SFX, setMute } from './audio'
+import { loadWood, WOOD } from './wood'
+import { Gfx, PARTICLE_Q } from './gfx'
 
-export type Cb = { turn: (t: string) => void; toast: (t: string) => void; over: (t: string) => void; caption: (t: string) => void; busy: (b: boolean) => void }
+export type Cb = { turn: (t: string) => void; toast: (t: string) => void; over: (t: string) => void; caption: (t: string) => void; busy: (b: boolean) => void; fps: (n: number) => void }
 const sp = (i: number) => new THREE.Vector3((i & 7) - 3.5, 0, (i >> 3) - 3.5)
 const rotTo = (st: Stage, g: THREE.Object3D, a: number) => { const c = g.rotation.y, d = ((a - c) % (2 * PI) + 3 * PI) % (2 * PI) - PI; return st.tw(.2, k => g.rotation.y = c + d * (k * k * (3 - 2 * k))) }
 
@@ -15,8 +17,8 @@ export class Game {
   st: Stage; fx: Fx; S: any; pcs = new Map<number, any>(); lm: any[] = []; sel: number | null = null
   busy = false; over = false; mode = 1; side = 'w'; sk = 0; bg = 0; pend: number | null = null; worker: Worker | null = null
   rc = new THREE.Raycaster(); ptr = new Map<number, number[]>(); moved = 0; pd = 0
-  constructor(public cv: HTMLCanvasElement, public cb: Cb) {
-    this.st = new Stage(cv); this.fx = new Fx(this.st)
+  constructor(public cv: HTMLCanvasElement, public cb: Cb, gfx: Gfx) {
+    this.st = new Stage(cv, gfx); this.fx = new Fx(this.st); this.st.onFps = n => cb.fps(n); this.setGfx(gfx)
     this.setSkin(0); this.setBg(0); this.S = init(); this.build(); this.st.start()
     try { this.worker = new Worker(new URL('../engine/bot.worker.ts', import.meta.url)) } catch { this.worker = null }
     cv.addEventListener('pointerdown', this.pd_); cv.addEventListener('pointermove', this.pm_); cv.addEventListener('pointerup', this.pu_); cv.addEventListener('pointercancel', this.pc_); cv.addEventListener('wheel', this.wh_)
@@ -24,12 +26,20 @@ export class Game {
   }
   dispose() { const c = this.cv; c.removeEventListener('pointerdown', this.pd_); c.removeEventListener('pointermove', this.pm_); c.removeEventListener('pointerup', this.pu_); c.removeEventListener('pointercancel', this.pc_); c.removeEventListener('wheel', this.wh_); removeEventListener('resize', this.rs_); this.worker?.terminate(); this.st.stop() }
   /* ---------- pengaturan ---------- */
-  setSkin(i: number) { if (this.busy && this.S) { this.pend = i; return } this.sk = i; const s = SKINS[i]; applySkin(this.st, s); this.fx.cols = { w: s.w, b: s.b, ac: s.ac }; if (this.S) { this.build(); this.drawHL() } }
+  setGfx(g: Gfx) { this.st.applyGfx(g); this.fx.q = PARTICLE_Q[g.particles] }
+  async setSkin(i: number) {
+    if (this.busy && this.S) { this.pend = i; return }
+    const s = SKINS[i]
+    if (s.wood) { this.cb.caption('Memuat model kayu…'); try { await loadWood() } catch { this.cb.toast('Gagal memuat model'); return } this.cb.caption('') }
+    this.sk = i; applySkin(this.st, s); this.st.setWood(s.wood ? WOOD.board : null, s.drop || 0); this.fx.cols = { w: s.w, b: s.b, ac: s.ac }
+    if (this.S) { this.build(); this.drawHL() }
+  }
   setBg(i: number) { this.bg = i; this.st.setBg(i) }
   mute(m: boolean) { au(); setMute(m) }
   build() {
     const { PG } = this.st; PG.clear(); this.pcs.clear(); const st = SKINS[this.sk].st
     for (let i = 0; i < 64; i++) { const ch = this.S.b[i]; if (!ch) continue; const w = ch === ch.toUpperCase(), t = ch.toLowerCase(), g = makePiece(st, t, w); g.position.copy(sp(i)); g.rotation.y = w ? PI : 0; g.userData.sq = i; PG.add(g); this.pcs.set(i, { g, t, w }) }
+    this.st.applyEnv()
   }
   start(mode: number, side: string) { au(); this.mode = mode; this.side = side; this.S = init(); this.build(); this.lm = legal(this.S); this.over = false; this.sel = null; this.st.lobby = false; this.st.setAz(side === 'w' ? 0 : PI); this.st.tPol = .95; this.st.fit(); this.nextTurn() }
   toLobby() { this.st.lobby = true; this.over = false; this.busy = false; this.S = init(); this.build(); this.st.HL.clear(); this.st.tPol = .8; this.st.fit(); this.cb.busy(false) }
