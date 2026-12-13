@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Stage } from './stage'
+import { WOOD } from './wood'
 const PI = Math.PI
 // Tiap skin = model bidak berbeda (st) + palet warna. Slot model .glb: lihat public/models/README.md
 export const SM = { w: new THREE.MeshStandardMaterial(), b: new THREE.MeshStandardMaterial(), a: new THREE.MeshStandardMaterial() }
@@ -8,6 +9,7 @@ export const SKINS: any[] = [
   { n: 'Samurai Lak', st: 1, l: 0xcdbf86, d: 0x5d6b3a, w: 0xf0e6d0, b: 0xa01c1c, we: 0, be: .1, ac: 0xd4a437, m: .15, r: .35, flat: false },
   { n: 'Cyber Neon', st: 2, l: 0x18264a, d: 0x090e20, w: 0x35f0ff, b: 0xff3d8b, we: .5, be: .5, ac: 0xffffff, m: .4, r: .2, flat: true },
   { n: 'Ksatria Abad Tengah', st: 3, l: 0x8a8a80, d: 0x4d4d48, w: 0xc9ced6, b: 0x3a3f4a, we: 0, be: 0, ac: 0xcfa44a, m: .65, r: .35, flat: false },
+  { n: 'Kayu Realistis', st: 5, wood: true, drop: .38, l: 0, d: 0, w: 0xe9d4a8, b: 0x3a2315, we: 0, be: 0, ac: 0xd4a437, m: 0, r: .45, flat: false },
   { n: 'Voxel Blok', st: 4, l: 0x9bd46a, d: 0x5a9a3c, w: 0xfff1c9, b: 0x3f6b9e, we: 0, be: 0, ac: 0xffd23f, m: 0, r: .9, flat: true },
 ]
 export function applySkin(st: Stage, s: any) {
@@ -18,7 +20,14 @@ export function applySkin(st: Stage, s: any) {
   for (const m of [SM.w, SM.b]) { m.metalness = s.m; m.roughness = s.r; m.flatShading = s.flat; m.needsUpdate = true }
 }
 const tpl = new Map<string, THREE.Group>()
+const NM: any = { p: 'Pawn', r: 'Rook', n: 'Knight', b: 'Bishop', q: 'Queen', k: 'King' }
+function woodPiece(t: string, white: boolean) {
+  const src = WOOD.pieces.get((white ? 'White_' : 'Black_') + NM[t]), g = new THREE.Group(); g.rotation.order = 'YXZ'
+  if (src) { const m = new THREE.Mesh(src.geometry, white ? SM.w : SM.b); m.castShadow = true; g.add(m) }
+  return g
+}
 export function makePiece(style: number, t: string, white: boolean) {
+  if (style === 5) return woodPiece(t, white)
   const key = style + t + (white ? 1 : 0); let g = tpl.get(key)
   if (!g) { g = build(style, t, white ? SM.w : SM.b); tpl.set(key, g) }
   const c = g.clone(); c.rotation.order = 'YXZ'; return c
